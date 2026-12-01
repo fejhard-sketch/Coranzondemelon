@@ -291,9 +291,12 @@ function explosion() {
 }
 
 // Enviar respuesta a tu correo
-form.addEventListener('submit', e => {
+form.addEventListener('submit', async e => {
   e.preventDefault();
   if (!respuesta) return;
+
+  btnEnviar.disabled = true;
+  btnEnviar.textContent = 'Enviando... 💌';
 
   const datos = new FormData();
   datos.append("Respuesta de Fer", respuesta);
@@ -302,9 +305,15 @@ form.addEventListener('submit', e => {
   datos.append("_template", "box");
   datos.append("_captcha", "false");
 
-  fetch("https://formsubmit.co/ajax/" + CORREO, {
-    method: "POST", headers: { "Accept": "application/json" }, body: datos
-  }).catch(() => {});
+  try {
+    const res = await fetch("https://formsubmit.co/ajax/" + CORREO, {
+      method: "POST", headers: { "Accept": "application/json" }, body: datos
+    });
+    const r = await res.json();
+    if (String(r.success) !== "true") alert("Aviso: " + r.message);
+  } catch (err) {
+    alert("Error: " + err);
+  }
 
   form.style.display = 'none';
   if (respuesta.startsWith('Sí')) {
